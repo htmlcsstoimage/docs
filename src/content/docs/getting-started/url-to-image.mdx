@@ -1,9 +1,9 @@
 ---
-title: URL to Image
+title: "URL to Image API: Take a Website Screenshot"
 slug: getting-started/url-to-image
 description: >-
-  Take a screenshot of any URL using the API. Screenshot generated in a real
-  instance of Google Chrome.
+  Send a webpage URL to the API and get a hosted screenshot. Capture the
+  viewport, the full page, or a single element with a CSS selector.
 ---
 import { Aside, LinkButton } from '@astrojs/starlight/components';
 import DocImage from '../../../components/DocImage.astro';
@@ -11,28 +11,30 @@ import ParameterTable from '../../../components/ParameterTable.astro';
 
 <a id="url-to-image" />
 
-The [Website Screenshot API](https://htmlcsstoimage.com/features/url-screenshots) captures a public webpage as an image. Use this guide to make a request and choose viewport, full-page, or element capture.
+Send a URL to `/v1/image` to get a hosted screenshot of the page.
 
 <LinkButton href="https://htmlcsstoimage.com/dashboard">Get an API key</LinkButton>
 
 ## Creating an image from a URL
 
-With the API, you can automate taking a screenshot of any website.
-
-<Aside title="Need a social card for every page?">
-Use an [OG Image Config](/getting-started/og-images/) to map every public page path on a website or CMS to a screenshot or template—without making a separate API request for each page.
-</Aside>
-
-Pass the `url` param to the `hcti.io/v1/image` endpoint, and we'll generate a screenshot for you. Here's an example using cURL.
+Replace `UserID:APIKey` with your API credentials. This request captures Google's homepage:
 
 ```bash
 curl -X POST https://hcti.io/v1/image -u 'UserID:APIKey' \
              --data-urlencode url="https://google.com"
 ```
 
-Don't write code? Don't worry, you can also do this with our [Zapier integration](https://docs.htmlcsstoimage.com/integrations/zapier/).
+Open the `url` from the JSON response to see your screenshot.
 
 <DocImage preset="screenshot" src="/assets/images/google.jpg" width={600} alt="Screenshot of google.com" />
+
+[Try this with your own URL](https://htmlcsstoimage.com/features/url-screenshots#try-the-url-screenshot-api) in the live demo.
+
+You can also take screenshots in a [Zapier](/integrations/zapier/) or [n8n](/integrations/n8n/) workflow, or ask your AI assistant to take one through our [MCP server](/integrations/mcp/).
+
+<Aside title="Need a social card for every page?">
+Use an [OG Image Config](/getting-started/og-images/) to generate a card for each page on your site from a screenshot or template.
+</Aside>
 
 ## Additional parameters
 
@@ -82,7 +84,7 @@ Some sites have the option of creating an "embed" of a page. This is the best op
 
 We don't provide a static IP list. Our rendering servers scale dynamically on AWS, so the source IPs can change.
 
-For a stable egress IP, configure an [HTTP proxy](/guides/advanced/proxies/) and pass its [`proxy_id`](/parameters/proxy_id/). For sites you control, see [handling Cloudflare challenges](/guides/debugging/cloudflare-challenges/) and [custom request headers](/parameters/headers/). A public query flag such as `?hcti=1` does not authenticate a request and should not grant access to private content.
+For a stable egress IP, configure an [HTTP proxy](/guides/advanced/proxies/) and pass its [`proxy_id`](/parameters/proxy_id/). For sites you control, see [handling Cloudflare challenges](/guides/debugging/cloudflare-challenges/) and [custom request headers](/parameters/headers/). Anyone can append `?hcti=1` to a URL, so use a separate credential for private pages.
 
 ## Need help getting started?
 

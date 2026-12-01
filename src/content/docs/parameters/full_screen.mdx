@@ -1,5 +1,5 @@
 ---
-title: full_screen
+title: Full-page screenshots with full_screen
 slug: parameters/full_screen
 description: >-
   Capture the entire height of a webpage, including content below the fold
@@ -34,9 +34,11 @@ By default, `full_screen` is `false`. The API captures only what's visible in th
 
 ```bash
 curl -X POST https://hcti.io/v1/image -u 'UserID:APIKey' \
-     --data-urlencode url="https://example.com/long-article" \
+     --data-urlencode url="https://www.apple.com/" \
      --data full_screen=true
 ```
+
+[Scroll through the full-page Apple screenshot](https://htmlcsstoimage.com/features/url-screenshots#see-the-capture-options-in-real-screenshots) to see what the API captured below the fold.
 
 ### In a JSON request
 
