@@ -2,10 +2,11 @@
 title: Organization settings
 slug: guides/account/organization-settings
 description: >-
-  Manage your organization, members, invites, and roles. Learn about Owner, Admin, and User permissions.
+  Manage your organization's members, invites, billing details, and permissions.
 ---
 
 import Help from '../../../../components/Help.astro';
+import DocImage from '../../../../components/DocImage.astro';
 
 <a id="organization-settings" />
 
@@ -58,6 +59,18 @@ On the organization settings page you'll see:
 - **Invites** — Pending invites with role and billing-email option. Owners and admins can change role, billing emails, or remove the invite.
 
 Usage and current period information for the organization are also shown on the same page.
+
+## Invoice details
+
+Owners and admins can edit the billing contact name, company name, phone number, billing address, and optional Tax ID that appear on their organization's invoices. The Tax ID field is for invoice display.
+
+1. Open **Organization settings** and select **Invoice details**.
+2. Enter your billing details and select **Save invoice details**. Changes apply to future invoices by default.
+3. To apply the details to invoices you already have, select **Update past invoices** before saving. Stay on the page until the save finishes. The dashboard shows how many past invoices were updated and whether any were rejected.
+
+<DocImage preset="screenshot" src="/assets/images/invoice-details-dashboard.png" width={2400} height={2200} alt="Invoice details in the dashboard with Update past invoices selected and a confirmation below the save button." />
+
+[Open Invoice details in the dashboard](https://htmlcsstoimage.com/dashboard/organization-settings/invoice-details).
 
 ## See also
 
