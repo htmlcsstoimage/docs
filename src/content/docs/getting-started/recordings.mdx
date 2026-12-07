@@ -58,6 +58,10 @@ If the recording isn't finished when the URL is requested, the request waits and
 
 See [Using the API](/getting-started/using-the-api/#creating-a-recording) for the full request and response.
 
+## Create recordings in a batch
+
+To record a desktop and mobile version of the same page, send the URL and duration once in `default_options` and put each viewport in `variations`. Each variation gets its own ID, status URL, and media URL. See the [batch recording request and response](/getting-started/using-the-api/#batch-recording-creation).
+
 ## Add a soundtrack
 
 Choose one source per MP4 or WebM recording. Use `audio.asset_id` for a file in your HCTI Asset Library or `audio.url` for an audio file you already host.
@@ -145,14 +149,14 @@ Credits are used when the recording is created. Automatic retries don't use more
 
 Every [official client](/example-code/#start-with-a-client-library) supports recordings, with typed requests for triggers, actions, and output:
 
-| Language | Client | Method |
-|:---------|:-------|:-------|
-| TypeScript / JavaScript | [`@html-css-to-image/client`](/example-code/typescript/#recordings) | `createRecording` |
-| C# / .NET | [`HtmlCssToImage`](/example-code/c/#recordings) | `CreateRecordingAsync` |
-| Python | [`html-css-to-image`](/example-code/python/#recordings) | `create_recording` |
-| PHP | [`html-css-to-image/client`](/example-code/php/#recordings) | `createRecording` |
-| Go | [`github.com/htmlcsstoimage/go-client`](/example-code/go/#recordings) | `CreateRecording` |
-| Ruby | [`htmlcsstoimage-api`](/example-code/ruby/#recordings) | `create_html_css_recording`, `create_url_recording` |
+| Language | Client | Single recording | Batch (v1.2.0) |
+|:---------|:-------|:-----------------|:---------------|
+| TypeScript / JavaScript | [`@html-css-to-image/client`](/example-code/typescript/#recordings) | `createRecording` | `createRecordingBatch` |
+| C# / .NET | [`HtmlCssToImage`](/example-code/c/#recordings) | `CreateRecordingAsync` | `CreateRecordingBatchAsync` |
+| Python | [`html-css-to-image`](/example-code/python/#recordings) | `create_recording` | `create_recording_batch` |
+| PHP | [`html-css-to-image/client`](/example-code/php/#recordings) | `createRecording` | `createRecordingBatch` |
+| Go | [`github.com/htmlcsstoimage/go-client`](/example-code/go/#recordings) | `CreateRecording` | `CreateRecordingBatch` |
+| Ruby | [`htmlcsstoimage-api`](/example-code/ruby/#recordings) | `create_html_css_recording`, `create_url_recording` | `create_recording_batch` |
 
 ## Guides
 

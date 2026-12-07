@@ -423,6 +423,72 @@ STATUS: 200 OK
 The `x-renders-consumed` header shows the [credits](/getting-started/recordings/#credits) the recording used. Validation errors return `400`, and a plan without recordings returns `403`.
 
 
+## Batch recording creation
+
+Create a recording of the same page at several viewport sizes, or record several pages with the same actions. Requires [`images:create`](/getting-started/using-the-api/permissions/) and a plan with access to recordings and batch creation.
+
+<Endpoint method="POST" path="/v1/recording/batch" />
+
+### Batch recording parameters
+
+Send an `application/json` body with the following fields.
+
+| Name | Type | Description |
+|:-----|:-----|:------------|
+| `default_options` | Object | Optional [recording parameters](#creating-a-recording) shared by all variations. |
+| `variations` | Array | One object per recording, in the order you want the results. Include at least one and stay within your plan's batch limit. An empty object uses all the defaults. |
+
+Each variation inherits omitted settings. If you supply `html` or `url` on a variation, it replaces the shared source. Each merged recording needs exactly one source and a valid [`duration_ms`](/parameters/duration_ms/). Omitting the duration or setting it to `0` inherits the shared duration. Supplying an array or object, such as `actions` or `output`, replaces that entire setting.
+
+### Batch recording request
+
+Record a four-second scroll at desktop and mobile sizes. The first variation uses the shared viewport.
+
+```bash
+curl -X POST 'https://hcti.io/v1/recording/batch' \
+  -u "$HCTI_API_ID:$HCTI_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "default_options": {
+      "url": "https://example.com/",
+      "duration_ms": 4000,
+      "duration_mode": "fixed",
+      "actions": [{ "type": "simple_scroll" }],
+      "viewport_width": 1280,
+      "viewport_height": 720
+    },
+    "variations": [
+      {},
+      { "viewport_width": 390, "viewport_height": 844, "viewport_mobile": true }
+    ]
+  }'
+```
+
+### Batch recording response
+
+HTTP `200 OK` returns a `recordings` array in variation order. Use each `status_url` to [check progress](#checking-status-optional), or retrieve the media at its `recording_url`.
+
+```json
+{
+  "recordings": [
+    {
+      "id": "01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5b",
+      "status_url": "https://hcti.io/v1/recordings/01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5b/status",
+      "recording_url": "https://hcti.io/v1/recording/01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5b.mp4"
+    },
+    {
+      "id": "01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5c",
+      "status_url": "https://hcti.io/v1/recordings/01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5c/status",
+      "recording_url": "https://hcti.io/v1/recording/01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5c.mp4"
+    }
+  ]
+}
+```
+
+Every variation creates a new recording, including repeats. Batch creation ignores `dedupe_duration_s`. The `x-renders-consumed` header totals the [recording credits](/getting-started/recordings/#credits) for the batch. The example uses four credits, two per recording.
+
+If any variation fails validation, the API rejects the whole batch with HTTP `400`. Error paths such as `$.variations[1].duration_ms` identify the field and zero-based variation index.
+
 ## Getting a recording
 
 Use the returned `recording_url` to download the recording, or use it directly in your website, app, or email.

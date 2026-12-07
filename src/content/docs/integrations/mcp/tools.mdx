@@ -59,6 +59,7 @@ Create MP4, WebM, or GIF [recordings](/getting-started/recordings/) of HTML/CSS 
 |:-----|:--------------------|:-----------------------|
 | `create_htmlcss_recording` | `images:create` | `content` with `html`, optional `css`, `duration_ms`, plus optional `actions` and other [recording parameters](/getting-started/using-the-api/#creating-a-recording). Returns `id`, `recording_url`, and `status_url`. |
 | `create_url_recording` | `images:create` | `content` with `url`, `duration_ms`, and `actions`. Same response as above. |
+| `create_batch_recordings` | `images:create` | Top-level `variations` and optional `default_options`. Check `get_max_batch_size` first. Returns `item.recordings` in [variation order](/getting-started/using-the-api/#batch-recording-creation). |
 | `get_recording_status` | `images:read` | `id`. Returns the [status](/management-api/recordings/#statuses), attempt count, and any error. |
 | `get_recording` | `images:read` | `id`. Returns metadata, credits, and the stored source and settings. |
 | `list_recordings` | `images:read` | Optional pagination. Returns recordings newest first. |
