@@ -141,6 +141,7 @@ const navigation = [
     { label: 'n8n', link: '/integrations/n8n/' },
     { label: 'Zapier', link: '/integrations/zapier/' },
     { label: 'Make', link: '/integrations/make/' },
+    { label: 'Microsoft Power Platform', link: '/integrations/power-platform/' },
     { label: 'Pipedream', link: '/integrations/pipedream/' },
     { label: 'Cloudflare Workers', link: '/integrations/cloudflare-workers/' },
   ] },

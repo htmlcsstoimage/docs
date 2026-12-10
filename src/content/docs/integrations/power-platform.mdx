@@ -1,0 +1,81 @@
+---
+title: Microsoft Power Platform
+slug: integrations/power-platform
+description: Use the HTML/CSS to Image connector in Power Automate to capture a webpage, render HTML or a saved template, and save the result to SharePoint.
+---
+
+Use **HTML/CSS to Image** in Power Automate, Power Apps, Copilot Studio, and Azure Logic Apps. Even though Microsoft lists the connector as **Preview**, you can already use it in a flow. For example, you can save a screenshot to SharePoint every Monday or turn each row in an Excel table into a personalized event badge. [Connector availability and action reference on Microsoft Learn](https://learn.microsoft.com/en-us/connectors/htmlcsstoimage/)
+
+## Connect your account
+
+In Power Automate, create an instant cloud flow with **Manually trigger a flow**. Choose **Add an action**, search for **HTML/CSS to Image**, and select an action. When Power Automate prompts you for a connection, enter your HCTI **API ID** as the username and your **API key** as the password. [Find your API credentials](https://htmlcsstoimage.com/dashboard/api-keys)
+
+If you use a scoped key, enable `images:create` for rendering, `templates:read` if the flow lists templates, and `images:delete` if it deletes generated images.
+
+## Save a website screenshot to SharePoint
+
+1. Add **Take a website screenshot**. Enter a public URL, such as `https://example.com`, and choose **PNG**. For a desktop view, set **Viewport width** to `1440` and **Viewport height** to `900`. Turn on **Full page screenshot** to include content below the fold.
+2. Add **Download an image or PDF**. Click the image ID field, open dynamic content, and select **Image ID** from the screenshot step. Choose **PNG** to match the file you’ll save.
+3. Add SharePoint’s **Create file** action. Select the site and folder, set **File Name** to `homepage.png`, and select the **Body** of the download step for **File Content**.
+4. Save and test the flow. Open the PNG in the SharePoint folder to check the capture.
+
+For a recurring archive, use a **Recurrence** trigger and include a timestamp in the filename. Paste this into the **File Name** expression editor to generate names like `homepage-2026-12-10-090000.png`:
+
+```text
+concat('homepage-', formatDateTime(utcNow(), 'yyyy-MM-dd-HHmmss'), '.png')
+```
+
+## Render a card from HTML and CSS
+
+Choose **Create an image from HTML and CSS** when your flow supplies the content and layout. For a release announcement, paste this markup into **HTML**:
+
+```html
+<article class="card">
+  <p>Release notes</p>
+  <h1>Winter update</h1>
+</article>
+```
+
+Paste the styles into **CSS**:
+
+```css
+body { margin: 0; }
+.card {
+  box-sizing: border-box;
+  width: 800px;
+  padding: 48px;
+  background: #102b35;
+  color: white;
+  font: 24px/1.4 Arial, sans-serif;
+}
+.card p { color: #a5ead3; }
+```
+
+Set **CSS selector** to `.card` to capture just the card. Choose **PNG** and run the flow, then open **Image URL** from the action’s outputs. To personalize the next run, replace “Winter update” in the HTML field with a text input from your trigger. Increase **Device scale** to `2` when you need twice the pixel density at the same layout size.
+
+## Generate one badge per spreadsheet row
+
+1. Save a template with a `name` variable and an `event` variable. Copy its template ID from the HCTI dashboard. You can also use **List templates** in a flow and read the desired template’s `id` from the returned `data` array. [Working with template variables](/template-editor/variables/)
+2. Add Excel Online’s **List rows present in a table** for a table with **Name** and **Event** columns. Add **Apply to each** and select the Excel action’s **value** array.
+3. Inside the loop, add **Create an image from a template**. Enter the saved **Template ID**. In **Template values**, supply an object with keys matching your template. For a first test, use these values:
+
+   ```json
+   {
+     "name": "Alex Rivera",
+     "event": "Design Summit"
+   }
+   ```
+
+4. Replace the sample values with **Name** and **Event** from the current Excel row. Use **Image URL** from this iteration in your next action, or add a download step inside the loop to save each badge with its own filename.
+
+If an approved badge design must stay fixed while someone edits the template, use **Create an image from a template version**. Supply both the template’s `id` and its `version` from **List templates**.
+
+## Choose the output for the next step
+
+| What you want to do | What to pass |
+| --- | --- |
+| Share a link in Teams or email | Use **Image URL** from the creation or screenshot step. |
+| Save a file or attach it to an email | Pass **Image ID** to **Download an image or PDF**, choose PNG, JPG, WebP, or PDF, then pass the download **Body** to the file or attachment content field. Match the filename extension to the format. |
+| Delete a generated image | Pass its **Image ID** to **Delete an image** after downstream steps have finished using its hosted URL. |
+
+If a template action fails, check its inputs in the flow’s run history. **Template ID** should contain a single ID string. **Template values** should contain an object whose keys match the saved design. If the flow creates the image but the saved file opens as text, check that **File Content** uses the download step’s body.
