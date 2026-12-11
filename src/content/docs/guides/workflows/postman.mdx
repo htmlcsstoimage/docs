@@ -2,7 +2,7 @@
 title: Postman
 slug: guides/workflows/postman
 description: >-
-  Try the official HTML/CSS to Image Postman collection. Generate images, capture screenshots, render templates, and create PDFs with ready-to-run examples.
+  Try the HTML/CSS to Image Postman collection. Create images, PDFs, and recordings, upload files to the asset library, and configure webhooks.
 ---
 import { LinkButton } from '@astrojs/starlight/components';
 
@@ -12,7 +12,7 @@ Generate your first image with the official Postman collection.
 
 <LinkButton href="https://www.postman.com/htmlcsstoimage/html-css-to-image/collection/zgfamed/html-css-to-image-api">Open in Postman</LinkButton>
 
-The collection includes examples for HTML/CSS images, website screenshots, and PDFs, plus a parameter reference for image and template requests. You can [browse the collection documentation](https://www.postman.com/htmlcsstoimage/documentation/58291182-32423286-3b79-48f7-95e0-f9aa3ec375b4) before forking it.
+You can preview the requests for images, templates, assets, recordings, webhooks, and feedback before forking the collection. [Browse the collection documentation](https://www.postman.com/htmlcsstoimage/documentation/58291182-32423286-3b79-48f7-95e0-f9aa3ec375b4).
 
 ## Create your first image
 
@@ -27,11 +27,14 @@ Image creation requires the [`images:create` permission](/getting-started/using-
 ## Explore examples and parameters
 
 - **Use cases** includes HTML to image, full-page and mobile screenshots, cookie-banner blocking, element cropping, and PDF generation.
-- **Full API reference** lists the supported parameters for the included image and template operations. Open **Body → form-data**, check optional rows to include them, and edit their values. Each parameter has a description and documentation link. Unchecked rows are omitted; example values are suggestions, not API defaults.
+- **Full API reference** includes single and batch template rendering. Edit single image and template requests under **Body → form-data**, where you can enable optional fields such as `request_overrides`. Edit batch requests under **Body → raw**.
+- **Full API reference → Assets** includes direct and ticketed uploads. For **Upload an asset**, choose a local file and set `asset_path` to its library path, including the filename and extension. Use the returned `private_url` in your HTML or CSS. [Assets API](/management-api/assets/)
+- **Full API reference → Recordings** includes a scrolling MP4, an animated HTML GIF, recording with an audio asset, and a desktop/mobile batch. After creation, send **Check recording status** or **Download the latest recording**. [Recordings overview](/getting-started/recordings/)
+- **Full API reference → Webhooks** lets you configure a receiver, send a test, and inspect delivery. Set `webhook_url` in your environment first. [Webhooks API](/management-api/webhooks/)
 
 To render a template, set `template_id` to a template in your account and match `template_values` to its variables. You can also run **Create a template** first, which saves the new template ID. Template creation requires [`templates:create_update`](/getting-started/using-the-api/permissions/).
 
-Run the examples individually. Saved response examples are illustrative and contain placeholder image IDs; send a request with your credentials to generate your own image URL.
+Run the requests individually. Creation uses your account’s credits, and delete requests remove the selected resources. Saved response examples use placeholder IDs.
 
 ## Make a request manually
 
