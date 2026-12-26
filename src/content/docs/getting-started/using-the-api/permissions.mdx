@@ -44,6 +44,9 @@ Use these exact strings in API key `permissions` arrays. MCP OAuth uses the same
 | <span id="permission-og-configs-read"></span>`og_configs:read` | List/get OG configurations. |
 | <span id="permission-og-configs-create-update"></span>`og_configs:create_update` | Create/update OG configurations. |
 | <span id="permission-og-configs-delete"></span>`og_configs:delete` | Delete OG configurations. |
+| <span id="permission-schedules-read"></span>`schedules:read` | List schedules, read settings and capture history, and check the active count. |
+| <span id="permission-schedules-create-update"></span>`schedules:create_update` | Create, edit, pause, and resume schedules. Running a schedule manually also requires `images:create`. |
+| <span id="permission-schedules-delete"></span>`schedules:delete` | Delete schedules without deleting past captures. |
 | <span id="permission-webhooks-read"></span>`webhooks:read` | List/get webhooks and inspect known events' delivery status. Payloads additionally require resource-read access. |
 | <span id="permission-webhooks-create-update"></span>`webhooks:create_update` | Create/update webhooks and send test events. Subscriptions additionally require resource-read access. |
 | <span id="permission-webhooks-delete"></span>`webhooks:delete` | Delete webhook configurations and stop queued deliveries. |

@@ -2,7 +2,7 @@
 title: Management API
 slug: management-api
 description: >-
-  Manage uploaded assets, API keys, usage, proxies, storage destinations, Open Graph configurations, and webhooks through the HTML/CSS to Image API and MCP.
+  Manage schedules, recordings, assets, API keys, usage, proxies, storage destinations, Open Graph configurations, and webhooks through the API and MCP.
 ---
 import { LinkButton } from '@astrojs/starlight/components';
 import Help from '../../../components/Help.astro';
@@ -23,6 +23,7 @@ The Management API gives your application access to the asset library and the re
 | [API keys](/management-api/api-keys/) | Create, list, retrieve, update, disable, and re-enable | Not available |
 | [Assets](/management-api/assets/) | Upload, list, retrieve, replace, manage public access, and delete | Same operations. File uploads use a ticket. |
 | [Recordings](/management-api/recordings/) | List, retrieve, check status, store, and delete | Same operations, except batch delete |
+| [Schedules](/management-api/schedules/) | Create, list, retrieve, edit, pause, resume, run now, view history, and delete | Same operations plus an active schedule count |
 | [Proxies](/management-api/proxies/) | Create, list, retrieve, update, and delete | Same operations |
 | [Storage destinations](/management-api/storage-destinations/) | Create, list, retrieve, update, delete, and get the AWS external ID | Same operations |
 | [OG configurations](/management-api/og-configs/) | Create, list, retrieve, update, and delete | Same operations |
@@ -61,7 +62,7 @@ MCP uses OAuth instead of API keys. Approve the required permissions when connec
 
 Treat resource IDs and pagination cursors as opaque strings. For API keys, use `id` in management URLs; `api_id` is the authentication username.
 
-The resource list endpoints accept:
+Resource list endpoints accept the following parameters.
 
 | Query parameter | Description |
 |:----------------|:------------|
@@ -77,11 +78,13 @@ Results are ordered newest first. Pass the cursor back unchanged and stop when `
 }
 ```
 
-Proxy, storage destination, OG configuration, and webhook lists include disabled resources. API key lists exclude disabled keys unless `include_disabled=true`.
+Proxy, storage destination, OG configuration, schedule, and webhook lists include disabled resources. API key lists exclude disabled keys unless `include_disabled=true`.
 
 ## Creating and updating resources
 
-Configuration requests use JSON. For assets, upload or replace a file using multipart form data and send partial metadata updates as JSON. See the [Assets API](/management-api/assets/). Successful creates, gets, and updates return `200 OK`. Deletes return `204 No Content`.
+Configuration requests use JSON. For assets, upload or replace a file using multipart form data and send partial metadata updates as JSON. See the [Assets API](/management-api/assets/). Successful creates, gets, and most updates return `200 OK`. Deletes return `204 No Content`.
+
+[Schedule updates](/management-api/schedules/#update-pause-or-resume) return `204 No Content`. Send only the fields you want to change. A supplied `capture_options` object replaces all capture settings.
 
 For API key, proxy, storage destination, OG configuration, and webhook updates, use `POST` with the resource ID. Send all configuration settings you want to retain. Omitted optional fields can clear settings or restore defaults.
 

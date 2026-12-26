@@ -27,6 +27,10 @@ Permissions unavailable to your organization role are disabled. Owners and Admin
 | Task | Permissions |
 |:-----|:------------|
 | Render HTML/CSS or screenshot a URL | `images:create` |
+| List schedules, check settings or history, or count active schedules | `schedules:read` |
+| Create, edit, pause, or resume a schedule | `schedules:create_update` |
+| Run a schedule now | `schedules:create_update` and `images:create` |
+| Delete a schedule | `schedules:delete` |
 | Render a known template ID | `images:create` |
 | Find a template, then render it | `templates:read`, `images:create` |
 | Create or update a template | `templates:create_update` |

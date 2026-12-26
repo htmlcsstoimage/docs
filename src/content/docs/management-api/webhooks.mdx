@@ -33,6 +33,8 @@ Reads share **100 requests/minute** in `webhook:read`. Configuration writes shar
 
 Subscribing also requires read access to the event's resource: `images:read` (for image and recording events), `templates:read`, `proxies:read`, `storage_destinations:read`, `og_configs:read`, or `api_keys:read`. Organization events require `usage:read`.
 
+For [scheduled screenshots and recordings](/guides/webhooks/#scheduled-captures), grant `schedules:read` and include `"events": ["scheduled_capture_stored", "scheduled_capture_failed"]` in the webhook configuration. These events report the result of each run, including manual captures.
+
 Adding subscriptions requires the corresponding read grants. Changing delivery settings or enabling a webhook requires read access to **all** selected events. Renaming, disabling, or removing subscriptions can be done with `webhooks:create_update` without read access to subscriptions you are retaining.
 
 Event lookup returns payloads only for event types the caller can read. Delivery status remains available with `webhooks:read`. MCP cannot subscribe to API key events because `api_keys:read` is excluded from OAuth.

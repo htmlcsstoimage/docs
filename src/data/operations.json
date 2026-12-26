@@ -330,6 +330,74 @@
       "mcp_tool": null
     }
   ],
+  "schedules": [
+    {
+      "title": "Create a schedule",
+      "id": "operation-create-a-schedule",
+      "method": "POST",
+      "path": "/v1/schedules",
+      "permission": "schedules:create_update",
+      "mcp_tool": "create_schedule",
+      "mcp_section": "schedules"
+    },
+    {
+      "title": "List schedules",
+      "id": "operation-list-schedules",
+      "method": "GET",
+      "path": "/v1/schedules",
+      "permission": "schedules:read",
+      "mcp_tool": "list_schedules",
+      "mcp_section": "schedules"
+    },
+    {
+      "title": "Get a schedule",
+      "id": "operation-get-a-schedule",
+      "method": "GET",
+      "path": "/v1/schedules/{id}",
+      "permission": "schedules:read",
+      "mcp_tool": "get_schedule",
+      "mcp_section": "schedules"
+    },
+    {
+      "title": "Update a schedule",
+      "id": "operation-update-a-schedule",
+      "method": "POST",
+      "path": "/v1/schedules/{id}",
+      "permission": "schedules:create_update",
+      "mcp_tool": "update_schedule",
+      "mcp_section": "schedules"
+    },
+    {
+      "title": "Run a schedule now",
+      "id": "operation-run-a-schedule-now",
+      "method": "POST",
+      "path": "/v1/schedules/{id}/manual-capture",
+      "permission": [
+        "schedules:create_update",
+        "images:create"
+      ],
+      "mcp_tool": "run_schedule_now",
+      "mcp_section": "schedules"
+    },
+    {
+      "title": "List schedule history",
+      "id": "operation-list-schedule-history",
+      "method": "GET",
+      "path": "/v1/schedules/{id}/history",
+      "permission": "schedules:read",
+      "mcp_tool": "list_schedule_history",
+      "mcp_section": "schedules"
+    },
+    {
+      "title": "Delete a schedule",
+      "id": "operation-delete-a-schedule",
+      "method": "DELETE",
+      "path": "/v1/schedules/{id}",
+      "permission": "schedules:delete",
+      "mcp_tool": "delete_schedule",
+      "mcp_section": "schedules"
+    }
+  ],
   "recordings": [
     {
       "title": "Create a recording",

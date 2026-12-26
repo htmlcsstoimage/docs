@@ -1,0 +1,90 @@
+---
+title: Scheduled screenshots
+og_title: Take website screenshots on a schedule
+slug: getting-started/scheduled-screenshots
+description: >-
+  Save a screenshot of a webpage or a single element on a schedule. Try a weekday capture, check the result, and find past screenshots in your dashboard.
+---
+import { Aside, LinkButton } from '@astrojs/starlight/components';
+import Help from '../../../components/Help.astro';
+
+Schedule a screenshot of a URL and HCTI saves a new image each time it runs. If you update your pricing page on Wednesday, you can still open Tuesday’s screenshot to see what customers saw.
+
+Try it on the **Free plan**. You’ll capture just the table on [our pricing page](https://htmlcsstoimage.com/pricing), check the result, then set it to run every weekday at 9 AM.
+
+<LinkButton href="https://htmlcsstoimage.com/dashboard/schedules/new">Create a schedule</LinkButton>
+
+## Take a screenshot every weekday
+
+1. Open [New schedule](https://htmlcsstoimage.com/dashboard/schedules/new). Name it **Weekday pricing** and enter `https://htmlcsstoimage.com/pricing` as the **URL**.
+2. Choose **Weekly**. Select **Mon** through **Fri**, set **Capture times** to **9:00 AM**, and choose your time zone. Check **Next 5 captures** to confirm the dates and times.
+3. Choose **Screenshot**. In [Selector](/parameters/selector/), paste `[aria-label="Plan comparison"]`. This crops the screenshot to the table on our pricing page.
+4. Turn on **Start paused** and click **Create schedule**.
+
+### Check the first screenshot
+
+Click **Capture Now**, then **View history**. Look for the row marked **Manual**. Once its status is **Completed**, click **Image** under **Output**. You should see the plan comparison without the page header or FAQs.
+
+To try your own site, change the URL and replace the selector with one from your page. For example, if your table starts with `<table id="prices">`, use `#prices`. To capture the entire page, clear **Selector** and turn on [Full Screen](/parameters/full_screen/).
+
+Click **Save changes** before testing again. **Capture Now** always uses the last saved settings and costs the same as a scheduled capture.
+
+### Start recurring captures
+
+Back in the schedule editor, turn off **Paused** and click **Save changes**. The [Schedules dashboard](https://htmlcsstoimage.com/dashboard/schedules) shows when the next capture will run.
+
+You can still use **Capture Now** between runs. For example, take an extra screenshot just before publishing a price change. The next weekday capture stays at 9 AM.
+
+## Choose when to capture
+
+| When | Schedule | Settings |
+|:-----------------------|:-------|:---------|
+| Every 6 hours | **Interval** | Set **Every** to **6 hours**. Choose **At a specific time** to start at midnight. |
+| Every day at 9 AM local time | **Weekly** | Select all seven days and enter **9:00 AM**. |
+| At opening and closing time | **Weekly** | Select your business days. Enter **9:00 AM**, then click **+** to add **5:00 PM**. |
+| On the first day of each month | **Cron** | Enter `0 9 1 * *` for 9 AM in your chosen time zone. |
+
+**Weekly** keeps the same local time through daylight saving changes. **Interval** counts elapsed time, so a 24-hour interval can shift by an hour on the clock.
+
+For intervals, choose **Now** to start right away or **Next interval start** to line up with the clock. For example, at 10:05, a 10-minute interval with **Next interval start** begins at 10:10.
+
+<Aside title="FYI">
+An hourly screenshot scheduled for 10:00 should start within the first minute. The exact start time isn’t guaranteed.
+</Aside>
+
+## Find a past capture
+
+Open a schedule and click **Capture history**. You’ll see manual and scheduled runs together, newest first. Times are in UTC. The **Credits** column shows the cost of each capture.
+
+- **Completed** — Open **Image** or **Recording** to see the result.
+- **In progress** or **Retry pending** — Reload the history to check again. Clicking **Capture Now** starts a separate run.
+- **Failed** or **Skipped** — Check the reason under **Status**. If a page redesign broke your selector, update it and test with **Capture Now**.
+
+## Schedule a recording
+
+To see how a page behaves as you scroll, choose **Recording** when creating a schedule. Set the duration to 10 seconds and add a [simple scroll action](/parameters/actions/#simple_scroll). Open the result from **Capture history**.
+
+You can change the URL and settings later, but the capture type stays the same. To keep both a screenshot and a [recording](/getting-started/recordings/) of the same page, create a schedule for each.
+
+## Plan limits and credits
+
+Screenshots and recordings share your active schedule limit. Paused schedules don’t count.
+
+| Plan | Active schedules | Minimum time between captures |
+|:-----|-----------------:|:------------------------------|
+| Free | 1 | 24 hours |
+| Basic | 10 | 1 hour |
+| Pro | 100 | 15 minutes |
+| Scale | 1,000 | 5 minutes |
+
+To estimate monthly usage, multiply the credits for your test capture by the number of scheduled runs. If the pricing table costs one credit and the month has 22 weekdays, that’s **22 credits**, plus one for the test. Running the same capture hourly for 30 days would use **720 credits**.
+
+If you change plans, some schedules may be disabled or run less often to fit your new limits. Check [Schedules](https://htmlcsstoimage.com/dashboard/schedules) for the next capture time.
+
+## Automate schedules
+
+- **From your application**, [create a schedule](/management-api/schedules/#create-a-schedule) and keep its ID to [look up past runs](/management-api/schedules/#capture-history).
+- **From your AI assistant**, use [MCP](/integrations/mcp/tools/#schedules). Try asking, “Show me the last five captures for Weekday pricing. Did any fail?”
+- **To get each result as it’s ready**, subscribe to [scheduled capture webhooks](/guides/webhooks/#scheduled-captures). Use `scheduled_capture_stored` to add the image to a report and `scheduled_capture_failed` to flag a missing screenshot.
+
+<Help />

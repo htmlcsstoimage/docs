@@ -4,6 +4,7 @@ import Endpoint from './Endpoint.astro';
 interface Props { resource: keyof typeof data; }
 const operations = data[Astro.props.resource].map(operation => ({
   ...operation,
+  permissions: Array.isArray(operation.permission) ? operation.permission : [operation.permission],
   anchor: 'id' in operation ? operation.id : operation.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
 }));
 ---
@@ -11,7 +12,9 @@ const operations = data[Astro.props.resource].map(operation => ({
   {operations.map(operation => <section aria-labelledby={operation.anchor}>
     <h3 id={operation.anchor}>{operation.title}</h3>
     <Endpoint compact method={operation.method as 'GET' | 'POST' | 'PUT' | 'DELETE'} path={operation.path} />
-    <p>Permission required: <a href={`/getting-started/using-the-api/permissions/#permission-${operation.permission.replace(/[_:]/g, '-')}`}><code>{operation.permission}</code></a></p>
+    <p>{operation.permissions.length > 1 ? 'Permissions required' : 'Permission required'}: {operation.permissions.map((permission, i) => (
+      <>{i > 0 && ' and '}<a href={`/getting-started/using-the-api/permissions/#permission-${permission.replace(/[_:]/g, '-')}`}><code>{permission}</code></a></>
+    ))}</p>
     <p>MCP tool: {operation.mcp_tool
       ? <a href={`/integrations/mcp/tools/#${'mcp_section' in operation ? operation.mcp_section : ''}`}><code>{operation.mcp_tool}</code></a>
       : 'Not available'}</p>

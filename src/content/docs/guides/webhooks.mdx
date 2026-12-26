@@ -16,6 +16,8 @@ Choose the events each endpoint receives, add headers or query parameters for yo
 The usual flow is **create an image → request its image URL to trigger rendering → receive `image_stored` after storage completes**. Creating an image URL or registering a webhook does not start a render. For [custom-storage-only output](/guides/advanced/storage-destinations/), call the authenticated store URL to trigger rendering instead.
 :::
 
+For [scheduled screenshots and recordings](#scheduled-captures), HCTI starts each capture automatically. Subscribe to `scheduled_capture_stored` or `scheduled_capture_failed` to receive the result.
+
 <LinkButton href="https://htmlcsstoimage.com/dashboard/webhooks">Open webhooks</LinkButton>
 <LinkButton href="/management-api/webhooks/" variant="secondary">Webhooks API</LinkButton>
 
@@ -195,6 +197,7 @@ HCTI uses **at-least-once delivery**: your receiver must be able to accept the s
 |:-------------|:--------------------------|
 | Template, proxy, storage destination, Open Graph configuration, and API key lifecycle events | Recorded in the same database transaction as the resource change. |
 | `image_stored` and `image_deleted` | Recorded through a durable outbox alongside the image's storage metadata or deletion markers, then relayed for delivery. This is separate from the file upload itself. |
+| Scheduled captures | One result per completed or failed run, including manual captures. |
 | `organization_plan_changed` | Recorded with the effective plan change. |
 | `organization_usage_alert` | Recorded with the threshold alert record, independently of whether the notification email succeeds. |
 | `organization_usage_reset` | Recorded with the billing period update after resetting usage. The usage counter reset is a separate operation. |
@@ -287,11 +290,18 @@ Subscription and payload access require `images:read`.
 
 `image_id` identifies the saved image. `width` and `height` are the stored base image's pixel dimensions before requested transformations. They can be `null` for PDFs or older events. `file_size_bytes` is the base file size and can be `null` for older events.
 
+When a [schedule](#scheduled-captures) saves the image, `source_schedule` identifies the run.
+
 `location` is `hcti_storage` or `customer_storage`. For customer storage, `location_details` contains `storage_destination_id`, `bucket`, and `path` (the object key including its prefix). Otherwise it is `null`.
 
 ```json
 {
   "image_id": "01a135fb-21fa-7027-9b82-70acc0e1fd16",
+  "source_schedule": {
+    "schedule_id": "K8vP2m",
+    "scheduled_at": "2027-01-04T14:00:00Z",
+    "manual": false
+  },
   "width": 1200,
   "height": 630,
   "file_size_bytes": 48210,
@@ -329,6 +339,8 @@ One event per delete request. `image_ids` lists the images actually deleted: one
 <summary>Recordings</summary>
 
 Subscription and payload access require `images:read`. See the [Recordings API](/management-api/recordings/).
+
+For scheduled and manual captures, `recording_stored` and `recording_failed` include the same [`source_schedule` fields](#scheduled-captures) as `image_stored`.
 
 <details id="event-recording-stored">
 <summary><code>recording_stored</code> — a finished recording was saved</summary>
@@ -379,6 +391,52 @@ One event per delete request. `recording_ids` lists the recordings actually dele
 ```json
 {
   "recording_ids": ["01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5b"]
+}
+```
+
+</details>
+</details>
+
+<details>
+<summary>Scheduled captures</summary>
+
+<span id="scheduled-captures"></span>Subscription and payload access require `schedules:read`. These events cover [scheduled screenshots and recordings](/getting-started/scheduled-screenshots/), including **Capture Now**. Skipped runs appear in [capture history](/management-api/schedules/#capture-history) without sending a result event.
+
+Match a result to a run using `schedule_id` and `scheduled_at`. For a manual capture, `scheduled_at` is the time it was requested. The related `image_stored`, `recording_stored`, and `recording_failed` events group these two fields and `manual` under `data.source_schedule`.
+
+<details id="event-scheduled-capture-stored">
+<summary><code>scheduled_capture_stored</code> — a capture was saved</summary>
+
+Use this event to publish one result per run, even if the file was saved in two locations. `capture_type` is `image` or `recording`. Use `output_id` to retrieve that image or recording.
+
+```json
+{
+  "schedule_id": "K8vP2m",
+  "scheduled_at": "2027-01-04T14:00:00Z",
+  "manual": false,
+  "capture_type": "image",
+  "output_id": "01a135fb-21fa-7027-9b82-70acc0e1fd16",
+  "attempt_count": 1,
+  "error": null
+}
+```
+
+</details>
+
+<details id="event-scheduled-capture-failed">
+<summary><code>scheduled_capture_failed</code> — a capture failed and won’t be retried</summary>
+
+`error` describes the final failure. `attempt_count` includes retries. An attempt that will be retried doesn’t send this event.
+
+```json
+{
+  "schedule_id": "K8vP2m",
+  "scheduled_at": "2027-01-05T14:00:00Z",
+  "manual": false,
+  "capture_type": "image",
+  "output_id": "01a135fb-21fa-7027-9b82-70acc0e1fd17",
+  "attempt_count": 1,
+  "error": "No element matched your selector."
 }
 ```
 

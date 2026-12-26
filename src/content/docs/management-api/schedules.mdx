@@ -1,0 +1,257 @@
+---
+title: Schedules API
+og_title: Schedule URL screenshots and recordings with the API
+slug: management-api/schedules
+description: >-
+  Create and edit recurring URL captures, pause or resume a schedule, run it once, and look up screenshots and recordings in its history.
+---
+import Operations from '../../../components/Operations.astro';
+import Endpoint from '../../../components/Endpoint.astro';
+import Help from '../../../components/Help.astro';
+
+A **schedule** saves a URL, capture settings, and a rule for when to run. A **run** is one capture of that URL. Keep the schedule ID to change the rule or retrieve past runs.
+
+To set one up in the dashboard, see [Scheduled screenshots](/getting-started/scheduled-screenshots/).
+
+## Operations
+
+Use [HTTP Basic authentication](/getting-started/using-the-api/api-keys/) with your API ID and key.
+
+<Operations resource="schedules" />
+
+## Create a schedule
+
+<Endpoint method="POST" path="/v1/schedules" />
+
+This example takes a full-page screenshot at 9 AM on weekdays in New York. Replace the URL with your own.
+
+```bash
+curl 'https://hcti.io/v1/schedules' \
+  --user "$HCTI_API_ID:$HCTI_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "name": "Weekday pricing",
+    "schedule": {
+      "type": "weekly",
+      "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      "times": ["09:00:00"],
+      "timezone": "America/New_York"
+    },
+    "capture_options": {
+      "type": "image",
+      "url": "https://example.com/pricing",
+      "full_screen": true
+    }
+  }'
+```
+
+The response is the [saved schedule](#get-a-schedule). Use its `id` as `SCHEDULE_ID` in the examples below. New schedules start active unless you send `"paused": true`.
+
+| Field | What to send |
+|:------|:-------------|
+| `name` | Required. Up to 255 characters. |
+| `description` | Optional. Up to 1,023 characters. |
+| `schedule` | Required. One of the [timing rules](#timing-rules) below. |
+| `capture_options` | Required. The capture type, URL, and [settings](#capture-options) to use on each run. |
+| `paused` | Optional. Set to `true` to save the schedule without starting recurring captures. |
+
+## Timing rules
+
+Use one of these objects as `schedule`. The [minimum time between captures](/getting-started/scheduled-screenshots/#plan-limits-and-credits) depends on your plan.
+
+### Interval
+
+Capture every six hours, starting at midnight UTC. Include a UTC offset or `Z` in `start_at`. Seconds are ignored. If the start is in the current minute or earlier, the first capture moves to the next minute.
+
+```json
+{
+  "type": "interval",
+  "interval_minutes": 360,
+  "start_at": "2027-01-01T00:00:00Z"
+}
+```
+
+### Weekly
+
+Capture twice on each selected day. Use local times in 24-hour format. Weekly and cron schedules default to UTC when you omit `timezone`.
+
+```json
+{
+  "type": "weekly",
+  "days": ["Monday", "Thursday"],
+  "times": ["09:00:00", "16:30:00"],
+  "timezone": "Europe/London"
+}
+```
+
+### Cron
+
+Capture on the first day of each month at 9 AM in Tokyo. The five fields are minute, hour, day of month, month, and day of week.
+
+```json
+{
+  "type": "cron",
+  "expression": "0 9 1 * *",
+  "timezone": "Asia/Tokyo"
+}
+```
+
+## Capture options
+
+For a screenshot, use `"type": "image"` and supply the [URL screenshot settings](/getting-started/url-to-image/) inside `capture_options`. For example, use [`selector`](/parameters/selector/) to crop to one element or [`pdf_options`](/parameters/pdf_options/) to save a PDF.
+
+For a [recording](/getting-started/recordings/), use `"type": "recording"`. This `capture_options` object scrolls through the page over ten seconds.
+
+```json
+{
+  "type": "recording",
+  "url": "https://example.com/",
+  "duration_ms": 10000,
+  "actions": [{ "type": "simple_scroll" }]
+}
+```
+
+The schedule’s `timezone` controls when the capture runs. [`capture_options.timezone`](/parameters/timezone/) controls the time zone the webpage sees in the browser.
+
+## List schedules
+
+<Endpoint method="GET" path="/v1/schedules" />
+
+Returns summaries in `data`, newest first, including paused and disabled schedules. Pass `pagination.next_page_start` as `page_start` to get the next page. Stop when the cursor is `null`.
+
+```bash
+curl 'https://hcti.io/v1/schedules?count=10' \
+  --user "$HCTI_API_ID:$HCTI_API_KEY"
+```
+
+## Get a schedule
+
+<Endpoint method="GET" path="/v1/schedules/{id}" />
+
+Returns the summary plus the full `capture_options`, `updated_at`, `last_success_at`, and `consecutive_failures`.
+
+```bash
+curl 'https://hcti.io/v1/schedules/SCHEDULE_ID' \
+  --user "$HCTI_API_ID:$HCTI_API_KEY"
+```
+
+These fields from the response tell you whether the schedule is running and where to find its latest result.
+
+```json
+{
+  "id": "K8vP2m",
+  "name": "Weekday pricing",
+  "capture_type": "image",
+  "status": {
+    "value": "active",
+    "system_disabled": false,
+    "parameters_invalid": false
+  },
+  "next_capture_at": "2027-01-05T14:00:00Z",
+  "last_capture_at": "2027-01-04T14:00:00Z",
+  "last_output_id": "01a135fb-21fa-7027-9b82-70acc0e1fd16",
+  "capture_count": 1
+}
+```
+
+- Recurring captures run when `status.value` is `active` and `status.system_disabled` is `false`. If `parameters_invalid` is `true`, review the saved capture settings before resuming.
+- `next_capture_at` is `null` while paused or disabled. Times in the response are UTC.
+- `last_output_id` identifies the most recent successful recurring capture. If the latest run failed, this ID can point to an earlier result.
+- `capture_count` counts successful and failed recurring runs. It excludes skipped runs and manual captures.
+
+## Update, pause, or resume
+
+<Endpoint method="POST" path="/v1/schedules/{id}" />
+
+Send only the fields you want to change. To pause the schedule, send this request. To resume it, change `true` to `false`.
+
+```bash
+curl 'https://hcti.io/v1/schedules/SCHEDULE_ID' \
+  --user "$HCTI_API_ID:$HCTI_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"paused": true}'
+```
+
+Supplying `schedule` replaces the timing rule. Supplying `capture_options` replaces **all** capture settings. To change just the URL, get the schedule first, edit `capture_options.url`, and send the whole `capture_options` object back. You can’t switch between image and recording on an existing schedule.
+
+Send `"description": ""` to clear the description. A successful update returns `204 No Content`.
+
+## Run a schedule now
+
+<Endpoint method="POST" path="/v1/schedules/{id}/manual-capture" />
+
+Start an extra capture using the saved settings, even while paused. This requires both [`schedules:create_update`](/getting-started/using-the-api/permissions/#permission-schedules-create-update) and [`images:create`](/getting-started/using-the-api/permissions/#permission-images-create).
+
+```bash
+curl -X POST 'https://hcti.io/v1/schedules/SCHEDULE_ID/manual-capture' \
+  --user "$HCTI_API_ID:$HCTI_API_KEY"
+```
+
+Returns `202 Accepted` with the run. It uses the usual credits and leaves the next recurring capture unchanged. Look up the run by its `scheduled_at` in [history](#capture-history) to check the result. Each POST starts another capture.
+
+## Capture history
+
+<Endpoint method="GET" path="/v1/schedules/{id}/history" />
+
+```bash
+curl 'https://hcti.io/v1/schedules/SCHEDULE_ID/history?count=10' \
+  --user "$HCTI_API_ID:$HCTI_API_KEY"
+```
+
+Runs appear newest first. For example, here’s a completed screenshot.
+
+```json
+{
+  "data": [
+    {
+      "schedule_id": "K8vP2m",
+      "scheduled_at": "2027-01-04T14:00:00Z",
+      "completed_at": "2027-01-04T14:00:05Z",
+      "capture_type": "image",
+      "manual": false,
+      "status": "completed",
+      "skip_reason": null,
+      "attempt_count": 1,
+      "next_attempt_at": null,
+      "attempts": [
+        {
+          "started_at": "2027-01-04T14:00:02Z",
+          "completed_at": "2027-01-04T14:00:05Z",
+          "outcome": "succeeded",
+          "error": null
+        }
+      ],
+      "output_id": "01a135fb-21fa-7027-9b82-70acc0e1fd16",
+      "credit_count": 1
+    }
+  ],
+  "pagination": { "next_page_start": null }
+}
+```
+
+| Run status | What it means |
+|:-----------|:--------------|
+| `in_progress` | The capture is waiting to start or is underway. |
+| `retry_pending` | An attempt failed. Another attempt is scheduled. |
+| `completed` | The capture was saved. Use `output_id` to find the image or recording. |
+| `failed` | No retries remain. Check the last entry in `attempts` for the error. |
+| `skipped` | The capture didn’t run. Check `skip_reason`, for example `insufficient_credits`. |
+
+An `output_id` can appear before the capture finishes. Check `status` before using the file. Retries appear under the same run, oldest attempt first. Recording attempts appear when the run finishes.
+
+Both list endpoints accept `count` from 1 to 100 and default to 10. For history, pass `pagination.next_page_start` as `max_scheduled_at` to get older runs. The cursor is a UTC timestamp.
+
+To receive each result without polling, subscribe to [scheduled capture webhooks](/guides/webhooks/#scheduled-captures).
+
+## Delete a schedule
+
+<Endpoint method="DELETE" path="/v1/schedules/{id}" />
+
+```bash
+curl -X DELETE 'https://hcti.io/v1/schedules/SCHEDULE_ID' \
+  --user "$HCTI_API_ID:$HCTI_API_KEY"
+```
+
+Returns `204 No Content`. Deleting a schedule stops future captures and keeps the images and recordings already created.
+
+<Help />

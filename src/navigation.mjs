@@ -11,6 +11,7 @@ const navigation = [
     ] },
     { label: 'URL to Image', link: '/getting-started/url-to-image/' },
     { label: 'Recordings', link: '/getting-started/recordings/' },
+    { label: 'Scheduled screenshots', link: '/getting-started/scheduled-screenshots/' },
     { label: 'Setting height and width', link: '/getting-started/setting-height-and-width/' },
     { label: 'Open Graph Images', items: [
       { label: 'Overview', link: '/getting-started/og-images/' },
@@ -26,6 +27,7 @@ const navigation = [
     { label: 'Usage and limits', link: '/management-api/usage/' },
     { label: 'Assets API', link: '/management-api/assets/' },
     { label: 'Recordings API', link: '/management-api/recordings/' },
+    { label: 'Schedules API', link: '/management-api/schedules/' },
     { label: 'Proxies API', link: '/management-api/proxies/' },
     { label: 'Storage destinations API', link: '/management-api/storage-destinations/' },
     { label: 'OG configurations API', link: '/management-api/og-configs/' },
